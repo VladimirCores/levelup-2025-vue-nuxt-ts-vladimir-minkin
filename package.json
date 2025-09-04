@@ -14,7 +14,8 @@
     "test:e2e": "bunx playwright test",
     "build-only": "bunx --bun vite build",
     "type-check": "bunx vue-tsc --build",
-    "lint": "bunx eslint . --fix",
+    "lint": "bunx eslint .",
+    "lint:fix": "bunx eslint . ./src --fix",
     "format": "bunx prettier --write src/",
     "check-runtime": "bun --version && echo 'Using Bun runtime'"
   },
