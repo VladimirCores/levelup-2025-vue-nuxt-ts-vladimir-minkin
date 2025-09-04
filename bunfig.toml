@@ -1,0 +1,45 @@
+[install]
+# Use exact versions for reproducible builds
+exact = true
+
+# Disable auto-install for faster startup
+auto = "disable"
+
+# Use hardlinks when possible to save disk space
+cache = "hardlink"
+
+# Package manager settings
+registry = "https://registry.npmjs.org/"
+
+[install.scopes]
+# Add any scoped registries here if needed
+
+[run]
+# Use Bun's runtime for better performance
+bun = true
+
+# Hot reload settings for development
+hot = true
+
+[test]
+# Use Bun's test runner
+preload = []
+
+# Coverage settings
+coverage = true
+coverageDir = "coverage"
+
+[build]
+# Target modern browsers/Node.js
+target = "esnext"
+
+# Enable source maps for debugging
+sourcemap = "external"
+
+# Minify in production
+minify = true
+
+[dev]
+# Development server settings
+port = 5173
+host = "localhost"
