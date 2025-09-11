@@ -17,7 +17,8 @@
     "lint": "bunx eslint .",
     "lint:fix": "bunx eslint . ./src --fix",
     "format": "bunx prettier --write src/",
-    "check-runtime": "bun --version && echo 'Using Bun runtime'"
+    "check-runtime": "bun --version && echo 'Using Bun runtime'",
+    "server:json": "json-server ./db.json --port 8989"
   },
   "dependencies": {
     "vue": "^3.5.18"
@@ -41,6 +42,7 @@
     "eslint-plugin-vue": "~10.3.0",
     "jiti": "^2.4.2",
     "jsdom": "^26.1.0",
+    "json-server": "1.0.0-beta.3",
     "npm-run-all2": "^8.0.4",
     "prettier": "3.6.2",
     "typescript": "~5.8.0",
