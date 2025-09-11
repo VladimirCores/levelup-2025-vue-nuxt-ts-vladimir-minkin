@@ -12,7 +12,7 @@
     "preview": "bunx --bun vite preview",
     "test:unit": "bunx vitest",
     "test:e2e": "bunx playwright test",
-    "build-only": "bunx --bun vite build",
+    "build-only": "vite build --mode production",
     "type-check": "bunx vue-tsc --build",
     "lint": "bunx eslint .",
     "lint:fix": "bunx eslint . ./src --fix",
