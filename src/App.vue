@@ -2,7 +2,7 @@
 import { ref, computed, useTemplateRef } from 'vue';
 
 import InputWithEditing from '@/components/InputWithEditing.vue';
-import TodoItem from '@/components/TodoItem.vue';
+import TodoItem, { type TodoItemCompleteEventData } from '@/components/TodoItem.vue';
 import { TodoVO } from '@/model';
 
 const APP_TITLE: string = 'CRUD: TODO List';
@@ -138,6 +138,14 @@ const onTodoEdit = (index: number) => {
   isEditingMode.value = true;
 };
 
+const onTodoComplete = (data: TodoItemCompleteEventData) => {
+  console.log('App -> onTodoCompleteButtonClick:', data);
+  const todoVO = todos.value[data.index];
+  todoVO.isCompleted = data.completed;
+  todoVO.modifiedAt = Date.now();
+  saveTodosToLocalStorage();
+};
+
 </script>
 <template>
   <header style="padding: 0.5rem; font-size: 8px;">
@@ -163,6 +171,7 @@ const onTodoEdit = (index: number) => {
         @edit="onTodoEdit"
         @delete="onTodoDelete"
         @cancel="onTodoEditCancel"
+        @complete="onTodoComplete"
       />
     </ol>
   </main>

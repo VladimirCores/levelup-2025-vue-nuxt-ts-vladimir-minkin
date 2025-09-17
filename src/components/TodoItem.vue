@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { TodoVO } from '@/model';
 
+export interface TodoItemCompleteEventData {
+  index: number,
+  completed: boolean
+}
+
 const props = defineProps<{
   item: TodoVO;
   index: number;
@@ -12,6 +17,7 @@ const emit = defineEmits<{
   delete: [number],
   edit: [number],
   cancel: [],
+  complete: [TodoItemCompleteEventData],
 }>();
 
 const onDeleteButtonClick = () => {
@@ -28,16 +34,29 @@ const onCancelButtonClick = () => {
   console.log('> TodoListItem -> onCancelButtonClick');
   emit('cancel');
 };
+
+const onCompleteChange = (event: Event) => {
+  console.log('> TodoListItem -> onCompleteChange');
+  const target = event.target as HTMLInputElement;
+  const eventData: TodoItemCompleteEventData = {
+    index: props.index,
+    completed: target.checked,
+  };
+  emit('complete', eventData);
+};
+
 </script>
 
 <template>
-  <li>
+  <li @click.stop @change.stop>
+    <input @change="onCompleteChange" type="checkbox" :checked="item.isCompleted">
     <span style="font-size: 16px;">
       {{ item.text }}
     </span>
     <button
       :disabled="isEditing"
-      @click="onDeleteButtonClick">
+      @click="onDeleteButtonClick"
+    >
         delete
     </button>
     <button
