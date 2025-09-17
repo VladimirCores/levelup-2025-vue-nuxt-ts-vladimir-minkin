@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import type { TodoVO } from '@/model';
+
 const props = defineProps<{
-  item: string;
+  item: TodoVO;
   index: number;
   isEditing: boolean;
   isSelected: boolean;
@@ -31,7 +33,7 @@ const onCancelButtonClick = () => {
 <template>
   <li>
     <span style="font-size: 16px;">
-      {{ item }}
+      {{ item.text }}
     </span>
     <button
       :disabled="isEditing"

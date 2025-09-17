@@ -2,7 +2,8 @@
 import { ref, computed, useTemplateRef } from 'vue';
 
 import InputWithEditing from '@/components/InputWithEditing.vue';
-import TodoItem from './components/TodoItem.vue';
+import TodoItem from '@/components/TodoItem.vue';
+import { TodoVO } from '@/model';
 
 const APP_TITLE: string = 'CRUD: TODO List';
 
@@ -15,11 +16,28 @@ const DEFAULT_DELIMITER = ',';
 const parseLocalStorageTodos = (
   input?: string | null,
   delimiter: string = DEFAULT_DELIMITER,
-  fallbackValue: string[] = [],
-): string[] => (input && input.length > 0) && input?.split(delimiter) || fallbackValue;
+  fallbackValue: TodoVO[] = [],
+): TodoVO[] => {
+  if (!input) {
+    return fallbackValue;
+  }
 
-const todos = ref<string[]>(parseLocalStorageTodos(localStorage.getItem(LOCAL_STORAGE_KEYS.TODOS)));
+  try {
+    const data = JSON.parse(input);
+    if (Array.isArray(data)) {
+      return data.map(json => TodoVO.fromJSON(json)) as TodoVO[];
+    }
+  } catch (e) {
+    console.log('Failed to parse JSON string', input, e);
+  }
+
+  return input.split(delimiter).map((text, index) => new TodoVO(String(index), text)) as TodoVO[];
+};
+
+const todos = ref<TodoVO[]>(parseLocalStorageTodos(localStorage.getItem(LOCAL_STORAGE_KEYS.TODOS)));
+
 const currentTodoText = ref('');
+
 const todoEditingIndex = ref<number>();
 
 const domInputWithEditing = useTemplateRef('input-with-editing');
@@ -40,18 +58,23 @@ const disableEditingMode = () => {
 
 const saveTodosToLocalStorage = () => {
   console.log('App -> saveTodosToLocalStorage');
-  const todosString = todos.value.join(DEFAULT_DELIMITER);
+  const todosString = JSON.stringify(todos.value);
   localStorage.setItem(LOCAL_STORAGE_KEYS.TODOS, todosString);
 };
 
-const addCurrentTextToTodos = () => {
-  console.log('App -> addCurrentTextToTodos');
-  todos.value.push(currentTodoText.value);
+const addTodoToList = () => {
+  console.log('App -> addTodoToList');
+  const id = Date.now().toString();
+  const text = currentTodoText.value;
+  const todoVO = new TodoVO(id, text);
+  todos.value.push(todoVO);
 };
 
-const replaceTodoTextByIndex = (text: string, index: number) => {
+const updateTodoTextByIndex = (text: string, index: number) => {
   console.log('App -> replaceTodoTextByIndex:', index);
-  todos.value[index] = text;
+  const todoVO = todos.value[index];
+  todoVO.text = text;
+  todoVO.modifiedAt = Date.now();
 };
 
 const clearTodoInputs = () => {
@@ -62,7 +85,7 @@ const clearTodoInputs = () => {
   }
 };
 
-const getTodoTextByIndex = (index: number) => todos.value[index];
+const getTodoTextByIndex = (index: number) => todos.value[index].text;
 
 const deleteTodoItemByIndex = (index: number) => {
   console.log('App -> deleteTodoItemByIndex:', index);
@@ -70,7 +93,7 @@ const deleteTodoItemByIndex = (index: number) => {
 };
 
 const createAndSaveTodo = () => {
-  addCurrentTextToTodos();
+  addTodoToList();
   saveTodosToLocalStorage();
   clearTodoInputs();
 };
@@ -83,7 +106,7 @@ const onTodoAdd = () => {
 const onTodoEditConfirm = () => {
   console.log('App -> onTodoEditButtonClick:', currentTodoText.value);
   if (todoEditingIndex.value === undefined) return;
-  replaceTodoTextByIndex(currentTodoText.value, todoEditingIndex.value);
+  updateTodoTextByIndex(currentTodoText.value, todoEditingIndex.value);
   saveTodosToLocalStorage();
   disableEditingMode();
   clearTodoInputs();

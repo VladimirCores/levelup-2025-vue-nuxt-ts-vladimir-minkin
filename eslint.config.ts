@@ -36,6 +36,7 @@ export default defineConfigWithVueTs(
       indent: ['error', 2],
       quotes: ['error', 'single'],
       'comma-dangle': ['error', 'always-multiline'],
+      '@typescript-eslint/no-explicit-any': 'off',
     },
   },
 );
