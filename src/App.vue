@@ -2,6 +2,7 @@
 import { ref, computed, useTemplateRef } from 'vue';
 
 import InputWithEditing from '@/components/InputWithEditing.vue';
+import TodoItem from './components/TodoItem.vue';
 
 const APP_TITLE: string = 'CRUD: TODO List';
 
@@ -88,13 +89,13 @@ const onTodoEditConfirm = () => {
   clearTodoInputs();
 };
 
-const onTodoEditCancelButtonClick = () => {
+const onTodoEditCancel = () => {
   console.log('App -> onTodoEditCancelButtonClick');
   disableEditingMode();
   clearTodoInputs();
 };
 
-const onTodoDeleteButtonClick = (index: number) => {
+const onTodoDelete = (index: number) => {
   console.log('App -> onTodoDeleteButtonClick:', index);
   const todoText = getTodoTextByIndex(index);
   if (window.confirm(`Are you sure you want to delete todo: ${todoText}?`)) {
@@ -103,7 +104,7 @@ const onTodoDeleteButtonClick = (index: number) => {
   }
 };
 
-const onTodoEditButtonClick = (index: number) => {
+const onTodoEdit = (index: number) => {
   console.log('App -> onTodoEditButtonClick:', index);
   const todoText = getTodoTextByIndex(index);
   if (domInputWithEditing.value) {
@@ -129,28 +130,17 @@ const onTodoEditButtonClick = (index: number) => {
       v-model="currentTodoText"
     />
     <ol>
-      <li
+      <TodoItem
         v-for="(item, index) in todos"
+        :item="item"
+        :index="index"
+        :is-editing="isEditingMode"
+        :is-selected="index === todoEditingIndex"
         :key="index"
-      >
-        <span style="font-size: 16px;">
-          {{ item }}
-        </span>
-        <button :disabled="isEditingMode" @click="() => onTodoDeleteButtonClick(index)">delete</button>
-        <button
-          v-if="!(isEditingMode && index === todoEditingIndex)"
-          @click="() => onTodoEditButtonClick(index)"
-        >
-          edit
-        </button>
-        <button
-          v-else
-          :data-index="index"
-          @click="onTodoEditCancelButtonClick"
-        >
-          cancel
-        </button>
-      </li>
+        @edit="onTodoEdit"
+        @delete="onTodoDelete"
+        @cancel="onTodoEditCancel"
+      />
     </ol>
   </main>
 </template>
