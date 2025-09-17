@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, useTemplateRef } from 'vue';
 
+import InputWithEditing from '@/components/InputWithEditing.vue';
+
 const APP_TITLE: string = 'CRUD: TODO List';
 
 enum LOCAL_STORAGE_KEYS {
@@ -17,12 +19,15 @@ const parseLocalStorageTodos = (
 
 const todos = ref<string[]>(parseLocalStorageTodos(localStorage.getItem(LOCAL_STORAGE_KEYS.TODOS)));
 const currentTodoText = ref('');
-const domInput = useTemplateRef<HTMLInputElement>('todo-text-input');
 const todoEditingIndex = ref<number>();
+
+const domInputWithEditing = useTemplateRef('input-with-editing');
 
 const isEditingMode = ref<boolean>(false);
 const isCurrentTodoTextEmpty = computed(() => currentTodoText.value === '');
 const isCurrentEditingTodoChanged = computed(() => todoEditingIndex.value !== undefined && currentTodoText.value === getTodoTextByIndex(todoEditingIndex.value));
+
+const isInputActionDisabled = computed(() => isEditingMode.value ? isCurrentEditingTodoChanged.value : isCurrentTodoTextEmpty.value);
 
 console.log('App -> setup:', { todos: todos.value });
 
@@ -51,8 +56,8 @@ const replaceTodoTextByIndex = (text: string, index: number) => {
 const clearTodoInputs = () => {
   console.log('App -> clearTodoInputs');
   currentTodoText.value = '';
-  if (domInput.value) {
-    domInput.value.value = '';
+  if (domInputWithEditing.value) {
+    domInputWithEditing.value.resetInput();
   }
 };
 
@@ -69,18 +74,12 @@ const createAndSaveTodo = () => {
   clearTodoInputs();
 };
 
-const onTodoTextInput = (input: unknown) => {
-  const event = input as InputEvent;
-  currentTodoText.value = (event.target as HTMLInputElement).value;
-  // console.log('App -> onTodoTextInput - value:', input);
-};
-
-const onTodoAddButtonClick = () => {
+const onTodoAdd = () => {
   console.log('App -> onTodoAddButtonClick:', currentTodoText.value);
   createAndSaveTodo();
 };
 
-const onTodoEditConfirmButtonClick = () => {
+const onTodoEditConfirm = () => {
   console.log('App -> onTodoEditButtonClick:', currentTodoText.value);
   if (todoEditingIndex.value === undefined) return;
   replaceTodoTextByIndex(currentTodoText.value, todoEditingIndex.value);
@@ -95,12 +94,6 @@ const onTodoEditCancelButtonClick = () => {
   clearTodoInputs();
 };
 
-const onTodoAddInputEnter = () => {
-  console.log('App -> onTodoAddInputEnter:', isCurrentTodoTextEmpty.value);
-  if (isCurrentTodoTextEmpty.value) return;
-  createAndSaveTodo();
-};
-
 const onTodoDeleteButtonClick = (index: number) => {
   console.log('App -> onTodoDeleteButtonClick:', index);
   const todoText = getTodoTextByIndex(index);
@@ -113,8 +106,8 @@ const onTodoDeleteButtonClick = (index: number) => {
 const onTodoEditButtonClick = (index: number) => {
   console.log('App -> onTodoEditButtonClick:', index);
   const todoText = getTodoTextByIndex(index);
-  if (domInput.value) {
-    domInput.value.value = todoText;
+  if (domInputWithEditing.value) {
+    domInputWithEditing.value.resetInput(todoText);
   }
   currentTodoText.value = todoText;
   todoEditingIndex.value = index;
@@ -127,29 +120,14 @@ const onTodoEditButtonClick = (index: number) => {
     {{ APP_TITLE }}
   </header>
   <main>
-    <div>
-      <input
-        ref="todo-text-input"
-        @input="onTodoTextInput"
-        @keyup.enter="onTodoAddInputEnter"
-        type="text"
-        placeholder="Enter todo"
-      />
-      <button
-        v-if="!isEditingMode"
-        :disabled="isCurrentTodoTextEmpty"
-        @click="onTodoAddButtonClick"
-      >
-        Add Todo
-      </button>
-      <button
-        v-else
-        :disabled="isCurrentEditingTodoChanged"
-        @click="onTodoEditConfirmButtonClick"
-      >
-        Confirm
-      </button>
-    </div>
+    <InputWithEditing
+      ref="input-with-editing"
+      :is-editing="isEditingMode"
+      :is-disabled="isInputActionDisabled"
+      @add="onTodoAdd"
+      @confirm="onTodoEditConfirm"
+      v-model="currentTodoText"
+    />
     <ol>
       <li
         v-for="(item, index) in todos"
