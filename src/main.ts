@@ -6,6 +6,13 @@ import App from './App.vue';
 
 const app = createApp(App);
 
+const browserLog = console.log;
+
+console.log = (args) => {
+  if (import.meta.env.DEV)
+    browserLog(args);
+};
+
 console.log('> main -> initialization:', { BASE_URL: import.meta.env.VITE_API_BASE_URL });
 
 app.mount('#app');
