@@ -13,7 +13,7 @@ const parseLocalStorageTodos = (
   input?: string | null,
   delimiter: string = DEFAULT_DELIMITER,
   fallbackValue: string[] = [],
-): string[] => input?.split(delimiter) || fallbackValue;
+): string[] => (input && input.length > 0) && input?.split(delimiter) || fallbackValue;
 
 const todos = ref<string[]>(parseLocalStorageTodos(localStorage.getItem(LOCAL_STORAGE_KEYS.TODOS)));
 const currentTodoText = ref('');
