@@ -167,7 +167,8 @@ const onTodoEditButtonClick = (index: number) => {
         </button>
         <button
           v-else
-          @click="() => onTodoEditCancelButtonClick(index)"
+          :data-index="index"
+          @click="onTodoEditCancelButtonClick"
         >
           cancel
         </button>
