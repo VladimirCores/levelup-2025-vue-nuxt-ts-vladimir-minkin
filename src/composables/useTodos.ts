@@ -1,9 +1,11 @@
 import { TodoVO } from '@/model';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 export const useTodos = (initialTodos: TodoVO[]) => {
   const todos = ref<TodoVO[]>(initialTodos);
   const selectedTodo = ref<TodoVO | undefined>();
+
+  const hasSelected = computed(() => selectedTodo.value !== undefined);
 
   const addTodo = (text: string) => {
     console.log('useTodos -> addTodo:', text);
@@ -12,17 +14,24 @@ export const useTodos = (initialTodos: TodoVO[]) => {
     todos.value.push(todoVO);
   };
 
-  const updateTodoTextById = (text: string, id: string) => {
-    console.log('useTodos -> updateTodoTextById:', text, id);
-    const todoIndex = todos.value.findIndex(todo => todo.id === id);
+  const updateTodoTextById = (text: string) => {
+    console.log('useTodos -> updateTodoTextById:', text);
+    if (!hasSelected.value) throw new Error('No todo selected');
+    const selectedTodoId = selectedTodo.value!.id;
+    const todoIndex = getTodoIndexById(selectedTodoId);
     updateTodoText(text, todoIndex);
+  };
+
+  const updateTodoModified = (todo: TodoVO) => {
+    console.log('useTodos -> updateTodoModified:', todo.id);
+    todo.modifiedAt = Date.now();
   };
 
   const updateTodoText = (text: string, index: number) => {
     console.log('useTodos -> updateTodo:', index);
     const todoVO = getTodo(index);
     todoVO.text = text;
-    todoVO.modifiedAt = Date.now();
+    updateTodoModified(todoVO);
   };
 
   const deleteTodo = (index: number) => {
@@ -34,10 +43,11 @@ export const useTodos = (initialTodos: TodoVO[]) => {
     console.log('useTodos -> completeTodo:', index);
     const todoVO = getTodo(index);
     todoVO.isCompleted = completed;
-    todoVO.modifiedAt = Date.now();
+    updateTodoModified(todoVO);
   };
 
   const getTodo = (index: number) => todos.value[index];
+  const getTodoIndexById = (id: string) => todos.value.findIndex(t => t.id === id);
 
   const selectTodo = (index: number) => {
     console.log('useTodos -> selectTodo:', index);
@@ -54,16 +64,16 @@ export const useTodos = (initialTodos: TodoVO[]) => {
   };
 
   return {
-    todos,
-    selectedTodo,
+    list: todos,
+    selected: selectedTodo,
+    hasSelected,
     methods: {
-      addTodo,
-      updateTodoText,
-      updateTodoTextById,
-      completeTodo,
-      deleteTodo,
-      selectTodo,
-      resetSelectedTodo,
+      add: addTodo,
+      updateSelectedText: updateTodoTextById,
+      complete: completeTodo,
+      delete: deleteTodo,
+      select: selectTodo,
+      resetSelected: resetSelectedTodo,
       getTodo,
     },
   };

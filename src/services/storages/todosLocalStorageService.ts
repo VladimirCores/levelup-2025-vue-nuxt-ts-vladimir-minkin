@@ -28,7 +28,7 @@ const parseLocalStorageTodos = (
 };
 
 export default {
-  saveTodos: (todos: TodoVO[]) => {
+  save: (todos: TodoVO[]) => {
     const todosString = JSON.stringify(todos);
     console.log('todosLocalStorageService -> saveTodos');
     localStorage.setItem(LOCAL_STORAGE_KEYS.TODOS, todosString);

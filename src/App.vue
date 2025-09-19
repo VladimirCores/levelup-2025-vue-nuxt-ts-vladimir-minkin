@@ -10,26 +10,23 @@ import { useTodos } from '@/composables/useTodos';
 
 const APP_TITLE: string = 'CRUD: TODO List';
 
-const {
-  todos,
-  selectedTodo,
-  methods: todosMethods,
-} = useTodos(todosStorageService.getTodos());
+const todos = useTodos(todosStorageService.getTodos());
+const todoList = computed(() => todos.list.value);
 
 const currentTodoText = ref('');
 
-const isEditingMode = computed(() => !!selectedTodo.value);
+const isEditingMode = computed(() => !!todos.selected.value);
 
 const isCurrentTodoTextEmpty = computed(() => currentTodoText.value === '');
-const isCurrentEditingTodoChanged = computed(() => selectedTodo.value && currentTodoText.value === selectedTodo.value?.text);
+const isCurrentEditingTodoChanged = computed(() => todos.selected.value && currentTodoText.value === todos.selected.value?.text);
 
 const isInputActionDisabled = computed(() => isEditingMode.value ? isCurrentEditingTodoChanged.value : isCurrentTodoTextEmpty.value);
 
-console.log('App -> setup:', { todos: todos.value });
+console.log('App -> setup:', { todos });
 
 const saveTodosToLocalStorage = () => {
   console.log('App -> saveTodosToLocalStorage');
-  todosStorageService.saveTodos(todos.value);
+  todosStorageService.save(todos.list.value);
 };
 
 const clearTodoInputs = () => {
@@ -38,7 +35,7 @@ const clearTodoInputs = () => {
 };
 
 const createAndSaveTodo = () => {
-  todosMethods.addTodo(currentTodoText.value);
+  todos.methods.add(currentTodoText.value);
   saveTodosToLocalStorage();
   clearTodoInputs();
 };
@@ -50,38 +47,38 @@ const onTodoAdd = () => {
 
 const onTodoEditConfirm = () => {
   console.log('App -> onTodoEditButtonClick:', currentTodoText.value);
-  if (selectedTodo.value === undefined) return;
-  todosMethods.updateTodoTextById(currentTodoText.value, selectedTodo.value.id);
-  todosMethods.resetSelectedTodo();
+  if (todos.selected.value === undefined) return;
+  todos.methods.updateSelectedText(currentTodoText.value);
+  todos.methods.resetSelected();
   saveTodosToLocalStorage();
   clearTodoInputs();
 };
 
 const onTodoEditCancel = () => {
   console.log('App -> onTodoEditCancelButtonClick');
-  todosMethods.resetSelectedTodo();
+  todos.methods.resetSelected();
   clearTodoInputs();
 };
 
 const onTodoDelete = (index: number) => {
   console.log('App -> onTodoDeleteButtonClick:', index);
-  const todo = todosMethods.getTodo(index);
+  const todo = todos.methods.getTodo(index);
   if (window.confirm(`Are you sure you want to delete todo: ${todo.text}?`)) {
-    todosMethods.deleteTodo(index);
+    todos.methods.delete(index);
     saveTodosToLocalStorage();
   }
 };
 
 const onTodoEdit = (index: number) => {
   console.log('App -> onTodoEditButtonClick:', index);
-  const todo = todosMethods.getTodo(index);
+  const todo = todos.methods.getTodo(index);
   currentTodoText.value = todo.text;
-  todosMethods.selectTodo(index);
+  todos.methods.select(index);
 };
 
 const onTodoComplete = (data: TodoItemCompleteEventData) => {
   console.log('App -> onTodoCompleteButtonClick:', data);
-  todosMethods.completeTodo(data.index, data.completed);
+  todos.methods.complete(data.index, data.completed);
   saveTodosToLocalStorage();
 };
 
@@ -101,7 +98,7 @@ const onTodoComplete = (data: TodoItemCompleteEventData) => {
     />
     <ol>
       <TodoItem
-        v-for="(item, index) in todos"
+        v-for="(item, index) in todoList"
         :item="item"
         :index="index"
         :is-editing="isEditingMode"
