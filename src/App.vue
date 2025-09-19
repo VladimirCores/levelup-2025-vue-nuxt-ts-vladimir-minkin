@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, useTemplateRef } from 'vue';
+import { ref, computed } from 'vue';
 
 import InputWithEditing from '@/components/InputWithEditing.vue';
 import TodoItem, { type TodoItemCompleteEventData } from '@/components/TodoItem.vue';
@@ -12,29 +12,20 @@ const APP_TITLE: string = 'CRUD: TODO List';
 
 const {
   todos,
+  selectedTodo,
   methods: todosMethods,
 } = useTodos(todosStorageService.getTodos());
 
 const currentTodoText = ref('');
 
-const todoEditingIndex = ref<number>();
-
-const domInputWithEditing = useTemplateRef('input-with-editing');
-
-const isEditingMode = ref<boolean>(false);
+const isEditingMode = computed(() => !!selectedTodo.value);
 
 const isCurrentTodoTextEmpty = computed(() => currentTodoText.value === '');
-const isCurrentEditingTodoChanged = computed(() => todoEditingIndex.value !== undefined && currentTodoText.value === todosMethods.getTodo(todoEditingIndex.value).text);
+const isCurrentEditingTodoChanged = computed(() => selectedTodo.value && currentTodoText.value === selectedTodo.value?.text);
 
 const isInputActionDisabled = computed(() => isEditingMode.value ? isCurrentEditingTodoChanged.value : isCurrentTodoTextEmpty.value);
 
 console.log('App -> setup:', { todos: todos.value });
-
-const disableEditingMode = () => {
-  console.log('App -> disableEditing');
-  todoEditingIndex.value = undefined;
-  isEditingMode.value = false;
-};
 
 const saveTodosToLocalStorage = () => {
   console.log('App -> saveTodosToLocalStorage');
@@ -44,7 +35,6 @@ const saveTodosToLocalStorage = () => {
 const clearTodoInputs = () => {
   console.log('App -> clearTodoInputs');
   currentTodoText.value = '';
-  domInputWithEditing.value?.resetInput();
 };
 
 const createAndSaveTodo = () => {
@@ -60,16 +50,16 @@ const onTodoAdd = () => {
 
 const onTodoEditConfirm = () => {
   console.log('App -> onTodoEditButtonClick:', currentTodoText.value);
-  if (todoEditingIndex.value === undefined) return;
-  todosMethods.updateTodoText(currentTodoText.value, todoEditingIndex.value);
+  if (selectedTodo.value === undefined) return;
+  todosMethods.updateTodoTextById(currentTodoText.value, selectedTodo.value.id);
+  todosMethods.resetSelectedTodo();
   saveTodosToLocalStorage();
-  disableEditingMode();
   clearTodoInputs();
 };
 
 const onTodoEditCancel = () => {
   console.log('App -> onTodoEditCancelButtonClick');
-  disableEditingMode();
+  todosMethods.resetSelectedTodo();
   clearTodoInputs();
 };
 
@@ -85,10 +75,8 @@ const onTodoDelete = (index: number) => {
 const onTodoEdit = (index: number) => {
   console.log('App -> onTodoEditButtonClick:', index);
   const todo = todosMethods.getTodo(index);
-  domInputWithEditing.value?.resetInput(todo.text);
   currentTodoText.value = todo.text;
-  todoEditingIndex.value = index;
-  isEditingMode.value = true;
+  todosMethods.selectTodo(index);
 };
 
 const onTodoComplete = (data: TodoItemCompleteEventData) => {
@@ -117,7 +105,6 @@ const onTodoComplete = (data: TodoItemCompleteEventData) => {
         :item="item"
         :index="index"
         :is-editing="isEditingMode"
-        :is-selected="index === todoEditingIndex"
         :key="index"
         @edit="onTodoEdit"
         @delete="onTodoDelete"

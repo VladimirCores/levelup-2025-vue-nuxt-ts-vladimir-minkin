@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue';
 
 const props = withDefaults(defineProps<{
   isEditing?: boolean;
@@ -16,17 +15,9 @@ const emits = defineEmits<{
 
 const model = defineModel<string>();
 
-const domInputRef = useTemplateRef<HTMLInputElement>('input-text');
-
-const onTextInput = (input: unknown) => {
-  const event = input as InputEvent;
-  console.log('> InputWithEditing -> onTextInput - value:', event);
-  model.value = (event.target as HTMLInputElement).value;
-};
-
 const onTextInputEnter = () => {
   console.log('> InputWithEditing -> onTextInputEnter:');
-  if (domInputRef.value?.value === '') return;
+  if (model.value === '') return;
   emits('add');
 };
 
@@ -36,22 +27,14 @@ const onButtonClick = () => {
     emits('confirm');
   else emits('add');
 };
-
-defineExpose({
-  resetInput: (text: string = '') => {
-    console.log('> InputWithEditing -> resetInput', text);
-    if (domInputRef.value) domInputRef.value.value = text;
-  },
-});
-
 </script>
 <template>
   <div>
     <input
       ref='input-text'
-      @input.stop="onTextInput"
       @keyup.enter.stop="onTextInputEnter"
       type="text"
+      v-model="model"
       placeholder="Enter todo"
     />
     <button

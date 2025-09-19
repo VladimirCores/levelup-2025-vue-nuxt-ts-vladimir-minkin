@@ -9,6 +9,8 @@ class TodoVO {
     );
   }
 
+  public isSelected: boolean;
+
   constructor(
     public id: string,
     public text: string,
@@ -19,6 +21,7 @@ class TodoVO {
     this.id = id;
     this.text = text;
     this.isCompleted = !!isCompleted;
+    this.isSelected = false;
     this.createdAt = Date.now();
     this.modifiedAt = Date.now();
   }

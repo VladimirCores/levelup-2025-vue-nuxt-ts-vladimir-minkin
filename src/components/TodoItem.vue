@@ -10,7 +10,6 @@ const props = defineProps<{
   item: TodoVO;
   index: number;
   isEditing: boolean;
-  isSelected: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -60,7 +59,7 @@ const onCompleteChange = (event: Event) => {
         delete
     </button>
     <button
-      v-if="!(isSelected && isEditing)"
+      v-if="!(item.isSelected && isEditing)"
       @click="onEditButtonClick"
     >
       edit
