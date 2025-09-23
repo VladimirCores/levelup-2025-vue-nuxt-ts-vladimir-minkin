@@ -5,8 +5,6 @@ import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import InputWithEditing from '~components/InputWithEditing.vue';
 import TodoItem, { type TodoItemCompleteEventData } from '~components/TodoItem.vue';
 
-import todosStorageService from '@/mvc/controller/services/storages/todosLocalStorageService';
-
 import { useTodos } from '@/mvc/controller/composables/useTodos';
 
 const ROTUER_QUERY_PARAMS = {
@@ -16,7 +14,7 @@ const ROTUER_QUERY_PARAMS = {
 const router = useRouter();
 const route = useRoute();
 
-const todos = useTodos(todosStorageService.getTodos());
+const todos = useTodos();
 
 const todoList = computed(() => todos.list.value);
 
@@ -38,11 +36,6 @@ const updateRouterQuery = () => {
   router.push({ query });
 };
 
-const saveTodos = () => {
-  console.log('IndexPage -> saveTodosToLocalStorage');
-  todosStorageService.save(todos.list.value);
-};
-
 const clearInput = () => {
   console.log('IndexPage -> clearTodoInputs');
   inputText.value = '';
@@ -50,7 +43,6 @@ const clearInput = () => {
 
 const createAndSaveTodo = () => {
   todos.methods.add(inputText.value);
-  saveTodos();
   clearInput();
 };
 
@@ -92,7 +84,6 @@ const onTodoEditConfirm = () => {
   if (todos.selected.value === undefined) return;
   todos.methods.updateSelectedText(inputText.value);
   todos.methods.resetSelected();
-  saveTodos();
   clearInput();
 };
 
@@ -106,7 +97,6 @@ const onTodoDelete = (index: number) => {
   const todo = todos.methods.getTodo(index);
   if (window.confirm(`Are you sure you want to delete todo: ${todo.text}?`)) {
     todos.methods.delete(index);
-    saveTodos();
   }
 };
 
@@ -118,7 +108,6 @@ const onTodoEdit = (index: number) => {
 const onTodoComplete = (data: TodoItemCompleteEventData) => {
   console.log('IndexPage -> onTodoCompleteButtonClick:', data);
   todos.methods.complete(data.index, data.completed);
-  saveTodos();
 };
 
 watch(route, (value: unknown) => {

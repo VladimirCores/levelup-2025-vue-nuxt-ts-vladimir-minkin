@@ -1,10 +1,13 @@
 import { TodoVO } from '@/mvc/model';
 import { ref, computed } from 'vue';
 
-export const useTodos = (initialTodos: TodoVO[]) => {
-  const todos = ref<TodoVO[]>(initialTodos);
-  const selectedTodo = ref<TodoVO | undefined>();
+import todosLocalStorageService from '@/mvc/controller/services/storages/todosLocalStorageService';
+const todos = ref<TodoVO[]>(todosLocalStorageService.getTodos());
 
+const saveTodos = () => todosLocalStorageService.save(todos.value);
+
+export const useTodos = () => {
+  const selectedTodo = ref<TodoVO | undefined>();
   const hasSelected = computed(() => selectedTodo.value !== undefined);
 
   const addTodo = (text: string) => {
@@ -12,6 +15,7 @@ export const useTodos = (initialTodos: TodoVO[]) => {
     const id = Date.now().toString();
     const todoVO = new TodoVO(id, text);
     todos.value.push(todoVO);
+    saveTodos();
   };
 
   const updateTodoTextById = (text: string) => {
@@ -32,11 +36,13 @@ export const useTodos = (initialTodos: TodoVO[]) => {
     const todoVO = getTodo(index);
     todoVO.text = text;
     updateTodoModified(todoVO);
+    saveTodos();
   };
 
   const deleteTodo = (index: number) => {
     console.log('useTodos -> deleteTodo:', index);
     todos.value.splice(index, 1);
+    saveTodos();
   };
 
   const completeTodo = (index: number, completed: boolean) => {
@@ -44,6 +50,7 @@ export const useTodos = (initialTodos: TodoVO[]) => {
     const todoVO = getTodo(index);
     todoVO.isCompleted = completed;
     updateTodoModified(todoVO);
+    saveTodos();
   };
 
   const getTodo = (index: number) => todos.value[index];
