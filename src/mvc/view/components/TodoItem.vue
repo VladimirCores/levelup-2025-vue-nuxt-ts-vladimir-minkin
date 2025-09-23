@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TodoVO } from '@/model';
+import type { TodoVO } from '@/mvc/model';
 
 export interface TodoItemCompleteEventData {
   index: number,

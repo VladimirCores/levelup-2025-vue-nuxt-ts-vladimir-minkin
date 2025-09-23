@@ -3,6 +3,7 @@ import './assets/main.css';
 import { createApp } from 'vue';
 
 import App from './App.vue';
+import router from './router';
 
 const app = createApp(App);
 
@@ -16,5 +17,5 @@ const app = createApp(App);
 console.log('> main -> initialization:', {
   BASE_URL: import.meta.env.VITE_API_BASE_URL,
 });
-
+app.use(router);
 app.mount('#app');

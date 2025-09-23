@@ -15,6 +15,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '~components': fileURLToPath(new URL('./src/mvc/view/components', import.meta.url)),
     },
   },
   optimizeDeps: {

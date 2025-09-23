@@ -1,4 +1,4 @@
-import { TodoVO } from '@/model';
+import { TodoVO } from '@/mvc/model';
 import { ref, computed } from 'vue';
 
 export const useTodos = (initialTodos: TodoVO[]) => {

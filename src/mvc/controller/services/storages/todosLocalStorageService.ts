@@ -1,4 +1,4 @@
-import { TodoVO } from '@/model';
+import { TodoVO } from '@/mvc/model';
 
 const DEFAULT_DELIMITER = ',';
 
