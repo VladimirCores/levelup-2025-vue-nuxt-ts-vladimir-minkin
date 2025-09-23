@@ -51,6 +51,7 @@ export const useTodos = (initialTodos: TodoVO[]) => {
 
   const selectTodo = (index: number) => {
     console.log('useTodos -> selectTodo:', index);
+    resetSelectedTodo();
     selectedTodo.value = getTodo(index);
     selectedTodo.value.isSelected = true;
   };
@@ -75,6 +76,7 @@ export const useTodos = (initialTodos: TodoVO[]) => {
       select: selectTodo,
       resetSelected: resetSelectedTodo,
       getTodo,
+      getTodoIndexById,
     },
   };
 };
