@@ -9,7 +9,8 @@ export interface TodoItemCompleteEventData {
 const props = defineProps<{
   item: TodoVO;
   index: number;
-  isEditing: boolean;
+  isEditing?: boolean;
+  isReadOnly?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -47,28 +48,33 @@ const onCompleteChange = (event: Event) => {
 </script>
 
 <template>
-  <li @click.stop @change.stop>
-    <input @change="onCompleteChange" type="checkbox" :checked="item.isCompleted">
+  <component :is="isReadOnly ? 'div' : 'li'" @click.stop @change.stop>
+    <input :disabled="isReadOnly" @change="onCompleteChange" type="checkbox" :checked="item.isCompleted">
     <span style="font-size: 16px;">
-      {{ item.text }}
+      <span v-if="isReadOnly"> {{ item.text }} </span>
+      <RouterLink v-else :to="`/${item.id}`">
+        {{ item.text }}
+      </RouterLink>
     </span>
-    <button
-      :disabled="isEditing"
-      @click="onDeleteButtonClick"
-    >
+    <span v-if="!isReadOnly">
+      <button
+        :disabled="isEditing"
+        @click="onDeleteButtonClick"
+      >
         delete
-    </button>
-    <button
-      v-if="!(item.isSelected && isEditing)"
-      @click="onEditButtonClick"
-    >
-      edit
-    </button>
-    <button
-      v-else
-      @click="onCancelButtonClick"
-    >
-      cancel
-    </button>
-  </li>
+      </button>
+      <button
+        v-if="!(item.isSelected && isEditing)"
+        @click="onEditButtonClick"
+      >
+        edit
+      </button>
+      <button
+        v-else
+        @click="onCancelButtonClick"
+      >
+        cancel
+      </button>
+    </span>
+  </component>
 </template>
