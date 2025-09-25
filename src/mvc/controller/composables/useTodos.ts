@@ -1,19 +1,21 @@
-import { TodoVO } from '@/mvc/model';
 import { ref, computed } from 'vue';
 
-import todosLocalStorageService from '@/mvc/controller/services/storages/todosLocalStorageService';
-const todos = ref<TodoVO[]>(todosLocalStorageService.getTodos());
+import { TodoVO } from '@/mvc/model';
 
-const saveTodos = () => todosLocalStorageService.save(todos.value);
+import { useDataState } from './useDataState';
+
+const saveTodos = () => { };
 
 export const useTodos = () => {
+  const todos = ref<TodoVO[]>([]);
+
   const selectedTodo = ref<TodoVO | undefined>();
   const hasSelected = computed(() => selectedTodo.value !== undefined);
 
   const addTodo = (text: string) => {
-    console.log('useTodos -> addTodo:', text);
     const id = Date.now().toString();
     const todoVO = new TodoVO(id, text);
+    console.log('useTodos -> addTodo:', text, JSON.stringify(todoVO));
     todos.value.push(todoVO);
     saveTodos();
   };
@@ -72,7 +74,7 @@ export const useTodos = () => {
   };
 
   return {
-    list: todos,
+    list: useDataState(todos),
     selected: selectedTodo,
     hasSelected,
     methods: {
@@ -84,6 +86,7 @@ export const useTodos = () => {
       resetSelected: resetSelectedTodo,
       getTodo,
       getTodoIndexById,
+      setup: (input: TodoVO[]) => todos.value = input,
     },
   };
 };
