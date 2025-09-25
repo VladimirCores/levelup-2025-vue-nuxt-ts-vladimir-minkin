@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import DataStateProcessing from '~components/DataStateProcessing.vue';
 
 const props = withDefaults(defineProps<{
   isEditing?: boolean;
   isDisabled?: boolean;
+  isSending?: boolean;
+  disabled?: boolean;
 }>(), {
   isEditing: false,
   isDisabled: false,
+  isSending: false,
+  disabled: false,
 });
 
 const emits = defineEmits<{
@@ -32,16 +37,18 @@ const onButtonClick = () => {
   <div>
     <input
       ref='input-text'
+      :disabled="disabled || isSending"
       @keyup.enter.stop="onTextInputEnter"
       type="text"
       v-model="model"
       placeholder="Enter todo"
     />
     <button
-      :disabled="isDisabled"
+      :disabled="disabled || isDisabled || isSending"
       @click.stop="onButtonClick"
     >
       {{ isEditing ? 'Confirm' : 'Add' }}
     </button>
+    <DataStateProcessing v-if="isSending"/>
   </div>
 </template>

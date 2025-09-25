@@ -12,5 +12,6 @@ export const useDataState = <T>(data: Ref<T>, initialState: DataState = DataStat
     isError: computed(() => state.value === DataState.ERROR),
     isLoading: computed(() => state.value === DataState.LOADING),
     isSuccess: computed(() => state.value === DataState.SUCCESS),
+    isSending: computed(() => state.value === DataState.SENDING),
   };
 };

@@ -4,20 +4,22 @@ import { TodoVO } from '@/mvc/model';
 
 import { useDataState } from './useDataState';
 
-const saveTodos = () => { };
-
 export const useTodos = () => {
   const todos = ref<TodoVO[]>([]);
 
   const selectedTodo = ref<TodoVO | undefined>();
   const hasSelected = computed(() => selectedTodo.value !== undefined);
 
-  const addTodo = (text: string) => {
+  const createTodo = (text: string) => {
     const id = Date.now().toString();
     const todoVO = new TodoVO(id, text);
-    console.log('useTodos -> addTodo:', text, JSON.stringify(todoVO));
+    console.log('useTodos -> createTodo:', text, JSON.stringify(todoVO));
+    return todoVO;
+  };
+
+  const addTodo = (todoVO: TodoVO) => {
+    console.log('useTodos -> addTodo:', JSON.stringify(todoVO));
     todos.value.push(todoVO);
-    saveTodos();
   };
 
   const updateTodoTextById = (text: string) => {
@@ -38,13 +40,11 @@ export const useTodos = () => {
     const todoVO = getTodo(index);
     todoVO.text = text;
     updateTodoModified(todoVO);
-    saveTodos();
   };
 
   const deleteTodo = (index: number) => {
     console.log('useTodos -> deleteTodo:', index);
     todos.value.splice(index, 1);
-    saveTodos();
   };
 
   const completeTodo = (index: number, completed: boolean) => {
@@ -52,7 +52,6 @@ export const useTodos = () => {
     const todoVO = getTodo(index);
     todoVO.isCompleted = completed;
     updateTodoModified(todoVO);
-    saveTodos();
   };
 
   const getTodo = (index: number) => todos.value[index];
@@ -78,6 +77,7 @@ export const useTodos = () => {
     selected: selectedTodo,
     hasSelected,
     methods: {
+      create: createTodo,
       add: addTodo,
       updateSelectedText: updateTodoTextById,
       complete: completeTodo,

@@ -3,6 +3,9 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 
 import InputWithEditing from '~components/InputWithEditing.vue';
+import DataStateError from '~components/DataStateError.vue';
+import DataStateProcessing from '~components/DataStateProcessing.vue';
+import ButtonReload from '~components/buttons/ButtonReload.vue';
 import TodoItem, { type TodoItemCompleteEventData } from '~components/TodoItem.vue';
 import { DataState } from '@/constants/enum';
 
@@ -21,13 +24,16 @@ const ROTUER_QUERY_PARAMS = {
 const router = useRouter();
 const route = useRoute();
 
+const isPageReady = ref(false);
+
 const todos = useTodos();
 
 const todoList = computed(() => todos.list.data.value);
+const todoListError = computed(() => todos.list.error.value);
 
 const isTodosListLoading = computed(() => todos.list.isLoading.value);
 const isTodosListError = computed(() => todos.list.isError.value);
-const isTodosListSuccess = computed(() => todos.list.isSuccess.value);
+const isTodosListSending = computed(() => todos.list.isSending.value);
 
 const inputText = ref('');
 
@@ -52,11 +58,6 @@ const updateRouterQuery = () => {
 const clearInput = () => {
   console.log('IndexPage -> clearTodoInputs');
   inputText.value = '';
-};
-
-const createAndSaveTodo = () => {
-  todos.methods.add(inputText.value);
-  clearInput();
 };
 
 const selectTodoByIndex = (index: number, shouldUpdateQuery: boolean) => {
@@ -86,6 +87,40 @@ const resetSelectedTodo = (shouldUpdateQuery: boolean) => {
   }
 };
 
+const processTodoListError = (error: Error) => {
+  todos.list.state.value = DataState.ERROR;
+  todos.list.error.value = error.toString();
+  console.log('IndexPage -> processTodoListError error:', error);
+  throw new Error();
+};
+
+const deleteTodoByIndex = async(index: number) => {
+  console.log('IndexPage -> deleteTodoByIndex', index);
+  const todoVO = todos.methods.getTodo(index);
+  todos.list.state.value = DataState.DELETING;
+  todosServerService.deleteTodo(todoVO)
+    .then(() => {
+      console.log('IndexPage -> deleteTodoByIndex -> SUCCESS');
+      todos.methods.delete(index);
+      todos.list.state.value = DataState.SUCCESS;
+    })
+    .catch(processTodoListError);
+};
+
+const createAndSaveTodo = () => {
+  console.log('IndexPage -> createAndSaveTodo');
+  const todoVO = todos.methods.create(inputText.value);
+  todos.list.state.value = DataState.SENDING;
+  todosServerService.saveTodo(todoVO)
+    .then(() => {
+      console.log('IndexPage -> createAndSaveTodo -> SUCCESS');
+      todos.list.state.value = DataState.SUCCESS;
+      todos.methods.add(todoVO);
+      clearInput();
+    })
+    .catch(processTodoListError);
+};
+
 const loadTodosList = async() => {
   console.log('IndexPage -> loadTodosList');
   todos.list.state.value = DataState.LOADING;
@@ -94,12 +129,7 @@ const loadTodosList = async() => {
       todos.methods.setup(data);
       todos.list.state.value = DataState.SUCCESS;
     })
-    .catch(error => {
-      todos.list.state.value = DataState.ERROR;
-      todos.list.error.value = error.toString();
-      console.log('IndexPage -> onMounted error:', error);
-      throw new Error();
-    });
+    .catch(processTodoListError);
 };
 
 const onTodoAdd = () => {
@@ -124,7 +154,7 @@ const onTodoDelete = (index: number) => {
   console.log('IndexPage -> onTodoDeleteButtonClick:', index);
   const todo = todos.methods.getTodo(index);
   if (window.confirm(`Are you sure you want to delete todo: ${todo.text}?`)) {
-    todos.methods.delete(index);
+    deleteTodoByIndex(index);
   }
 };
 
@@ -173,34 +203,43 @@ onMounted(() => {
       const todoId = getSelectedTodoIdFromQuery();
       if (todoId) selectTodoById(todoId);
       updateRouterQuery();
+      isPageReady.value = true;
     });
 });
 
 </script>
 <template>
-  <div v-if="isTodosListLoading">
-    <p>Loading...</p>
+  <div v-if="!isPageReady">
+    <div v-if="isTodosListLoading">
+      <p>Loading...</p>
+    </div>
+    <div v-else-if="isTodosListError">
+      <DataStateError :error-text="todoListError" />
+      <ButtonReload text="Todo List" @reload="onTodosListReload" />
+    </div>
   </div>
-  <div v-else-if="isTodosListError">
-    <p style="font-size: 8px;">
-      Error loading todos: <span style="color: red;">{{ todos.list.error }}</span>
-    </p>
-  </div>
-  <div v-else-if="isTodosListSuccess">
+  <div v-else>
     <InputWithEditing
       ref="input-with-editing"
       :is-editing="isEditingMode"
       :is-disabled="isInputActionDisabled"
+      :is-sending="isTodosListSending"
+      :disabled="isTodosListLoading"
       @add="onTodoAdd"
       @confirm="onTodoEditConfirm"
       v-model="inputText"
     />
-    <div style="margin: 1rem 0;">
-      <button @click="onTodosListReload">
-        Reload Todo List
-      </button>
-    </div>
-    <ol>
+    <DataStateError v-if="isTodosListError" :error-text="todoListError" />
+    <ButtonReload
+      text="Todo List"
+      :disabled="isTodosListLoading"
+      @reload="onTodosListReload"
+    />
+    <DataStateProcessing
+      v-if="isTodosListLoading"
+      :size="16"
+    />
+    <ol v-else>
       <TodoItem
         v-for="(item, index) in todoList"
         :item="item"
