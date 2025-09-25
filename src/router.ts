@@ -1,10 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router';
+
 import IndexPage from '@/mvc/view/pages/IndexPage.vue';
-import TodoPage from '@/mvc/view/pages/TodoPage.vue';
 
 const routes = [
-  { path: '/', component: IndexPage },
-  { path: '/:id', component: TodoPage },
+  { path: '/', meta: { title: 'List' }, component: IndexPage },
+  { path: '/:id', meta: { title: 'Todo' }, component: () => import('@/mvc/view/pages/TodoPage.vue') },
 ];
 
 export default createRouter({

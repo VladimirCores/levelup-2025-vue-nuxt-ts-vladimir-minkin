@@ -1,12 +1,16 @@
 <script setup lang="ts">
 
-const APP_TITLE: string = 'CRUD: TODO List';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
 
 console.log('App -> setup');
 </script>
 <template>
-  <header style="padding: 0.5rem; font-size: 8px;">
-    {{ APP_TITLE }}
+  <header style="padding: 0.5rem;">
+    <h4 style="margin: 0;">
+      {{ route.meta.title }}
+    </h4>
   </header>
   <main>
     <RouterView />
