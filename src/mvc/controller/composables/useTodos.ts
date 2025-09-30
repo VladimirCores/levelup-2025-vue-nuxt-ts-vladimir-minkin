@@ -23,7 +23,7 @@ export const useTodos = () => {
     todos.value.push(todoVO);
   };
 
-  const updateTodoTextById = (text: string) => {
+  const updateTodoTextById = (text: string, modifiedAt?: string) => {
     console.log('useTodos -> updateTodoTextById:', text);
     if (!hasSelected.value) throw new Error('No todo selected');
     const selectedTodoId = selectedTodo.value!.id;
@@ -57,6 +57,7 @@ export const useTodos = () => {
 
   const getTodo = (index: number) => todos.value[index];
   const getTodoIndexById = (id: string) => todos.value.findIndex(t => t.id === id);
+  const getTodoById = (id: string) => getTodo(getTodoIndexById(id));
 
   const selectTodo = (index: number) => {
     console.log('useTodos -> selectTodo:', index);
@@ -86,6 +87,7 @@ export const useTodos = () => {
       select: selectTodo,
       resetSelected: resetSelectedTodo,
       getTodo,
+      getTodoById,
       getTodoIndexById,
       setup: (input: TodoVO[]) => todos.value = input,
     },

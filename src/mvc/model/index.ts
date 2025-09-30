@@ -16,6 +16,24 @@ class TodoVO {
     );
   }
 
+  static prepareTodoForUpdateText(input: TodoVO, text: string):TodoVO {
+    return new TodoVO(
+      input.id,
+      text,
+      input.isCompleted,
+      input.createdAt
+    );
+  }
+
+  static prepareTodoForUpdateComplete(input: TodoVO, isCompleted: boolean):TodoVO {
+    return new TodoVO(
+      input.id,
+      input.text,
+      isCompleted,
+      input.createdAt
+    );
+  }
+
   static withoutLocalState(input: TodoVO): Record<string, any> {
     return cleanupTodoFromLocalState(input);
   }

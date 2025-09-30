@@ -139,6 +139,23 @@ const createAndSaveTodo = () => {
     .catch(processTodoListError);
 };
 
+const updateTodoById = async(todoDataForUpdate: TodoVO) => {
+  const originalTodoVO = todos.methods.getTodoById(todoDataForUpdate.id);
+  todos.list.state.value = DataState.UPDATING;
+  originalTodoVO.isUpdating = true;
+  return todosServerService.update(
+    todoDataForUpdate.id,
+    TodoVO.withoutLocalState(todoDataForUpdate)
+  )
+    .then(() => {
+      todos.list.state.value = DataState.SUCCESS;
+    })
+    .catch(processTodoListError)
+    .finally(() => {
+      originalTodoVO.isUpdating = false;
+    });
+}
+
 const loadTodosList = async() => {
   console.log('IndexPage -> loadTodosList');
   todos.list.state.value = DataState.LOADING;
@@ -156,17 +173,10 @@ const onTodoEditConfirm = () => {
   console.log('IndexPage -> onTodoEditButtonClick:', inputText.value, todos.hasSelected.value);
   if (!todos.hasSelected.value) return;
   const todoVO = todos.selected.value as TodoVO;
-  const todoCopyForUpdate = new TodoVO(todoVO.id, inputText.value);
-  todoVO.isUpdating = true;
-  todos.list.state.value = DataState.UPDATING;
-  todosServerService.update(todoVO.id, TodoVO.withoutLocalState(todoCopyForUpdate))
+  const todoCopyForUpdate = TodoVO.prepareTodoForUpdateText(todoVO, inputText.value)
+  updateTodoById(todoCopyForUpdate)
     .then(() => {
-      todos.list.state.value = DataState.SUCCESS;
-      todos.methods.updateSelectedText(inputText.value);
-    })
-    .catch(processTodoListError)
-    .finally(() => {
-      todoVO.isUpdating = false;
+      todos.methods.updateSelectedText(todoCopyForUpdate.text);
     });
 };
 
@@ -190,7 +200,13 @@ const onTodoEdit = (index: number) => {
 
 const onTodoComplete = (data: TodoItemCompleteEventData) => {
   console.log('IndexPage -> onTodoCompleteButtonClick:', data);
-  todos.methods.complete(data.index, data.completed);
+  const todoVO = todos.methods.getTodo(data.index);
+  const todoCopyForUpdate = TodoVO.prepareTodoForUpdateComplete(todoVO, data.completed);
+  updateTodoById(todoCopyForUpdate)
+    .then(() => {
+      const index = todos.methods.getTodoIndexById(todoCopyForUpdate.id);
+      todos.methods.complete(index, data.completed);
+    });
 };
 
 const onTodosListReload = () => {
