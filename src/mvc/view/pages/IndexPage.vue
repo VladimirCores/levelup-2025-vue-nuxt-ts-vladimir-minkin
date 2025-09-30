@@ -152,8 +152,8 @@ const onTodoAdd = () => {
 };
 
 const onTodoEditConfirm = () => {
-  console.log('IndexPage -> onTodoEditButtonClick:', inputText.value);
-  if (todos.hasSelected.value) return;
+  console.log('IndexPage -> onTodoEditButtonClick:', inputText.value, todos.hasSelected.value);
+  if (!todos.hasSelected.value) return;
   todos.methods.updateSelectedText(inputText.value);
   todos.methods.resetSelected();
   clearInput();
