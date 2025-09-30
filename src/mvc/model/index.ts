@@ -1,3 +1,9 @@
+const cleanupTodoFromLocalState = ({
+  isSelected: _,
+  isDeleting: __,
+  ...todoVO
+}: TodoVO) => todoVO;
+
 class TodoVO {
   static fromJSON(json: any): TodoVO {
     return new TodoVO(
@@ -7,6 +13,10 @@ class TodoVO {
       json.createdAt,
       json.modifiedAt,
     );
+  }
+
+  static withoutLocalState(input: TodoVO): Record<string, any> {
+    return cleanupTodoFromLocalState(input);
   }
 
   public isSelected: boolean;

@@ -16,7 +16,7 @@ import {
 import {
   useTodos,
 } from '@/mvc/controller/composables';
-import type { TodoVO } from '@/mvc/model';
+import { TodoVO } from '@/mvc/model';
 
 const ROTUER_QUERY_PARAMS = {
   TODO_ID: 'id',
@@ -121,7 +121,7 @@ const deleteTodoByIndex = async(index: number) => {
   const todoVO = todos.methods.getTodo(index);
   todoVO.isDeleting = true;
   todos.list.state.value = DataState.DELETING;
-  todosServerService.deleteTodo(todoVO)
+  todosServerService.deleteById(todoVO.id)
     .then(() => processTodoDeleteSuccess(todoVO))
     .catch(processTodoListError)
     .finally(() => {
@@ -133,7 +133,7 @@ const createAndSaveTodo = () => {
   console.log('IndexPage -> createAndSaveTodo');
   const todoVO = todos.methods.create(inputText.value);
   todos.list.state.value = DataState.SENDING;
-  todosServerService.saveTodo(todoVO)
+  todosServerService.save(TodoVO.withoutLocalState(todoVO))
     .then(() => processTodoSaveSuccess(todoVO))
     .catch(processTodoListError);
 };
@@ -141,7 +141,7 @@ const createAndSaveTodo = () => {
 const loadTodosList = async() => {
   console.log('IndexPage -> loadTodosList');
   todos.list.state.value = DataState.LOADING;
-  return todosServerService.getTodos()
+  return todosServerService.getAll()
     .then(processTodoListSuccess)
     .catch(processTodoListError);
 };

@@ -45,7 +45,7 @@ const processLoadTodoError = (error: any) => {
 const loadTodoById = (id: string) => {
   console.log('TodoPage -> loadTodoById:', id);
   todoState.state.value = DataState.LOADING;
-  todosServerService.getTodoById(id)
+  todosServerService.getById(id)
     .then(processLoadTodoSuccess)
     .catch(processLoadTodoError);
 };

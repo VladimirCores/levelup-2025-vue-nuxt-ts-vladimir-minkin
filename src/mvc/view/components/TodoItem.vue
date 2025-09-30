@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TodoVO } from '@/mvc/model';
-import { computed } from "vue";
+import { computed } from 'vue';
 
 export interface TodoItemCompleteEventData {
   index: number,
