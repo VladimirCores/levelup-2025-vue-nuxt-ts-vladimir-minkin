@@ -63,21 +63,11 @@ const clearInput = () => {
   inputText.value = '';
 };
 
-const selectTodoByIndex = (index: number, shouldUpdateQuery: boolean) => {
-  console.log('IndexPage -> selectTodoByIndex:', index, shouldUpdateQuery);
-  const todo = todos.methods.getTodo(index);
-  inputText.value = todo.text;
-  todos.methods.select(index);
-  if (shouldUpdateQuery) {
-    updateRouterQuery();
-  }
-};
-
 const selectTodoById = (id: string) => {
   console.log('IndexPage -> selectTodoById:', id);
   const possibleSelectedTodoIndex: number = todos.methods.getTodoIndexById(id);
   if (possibleSelectedTodoIndex > -1) {
-    selectTodoByIndex(possibleSelectedTodoIndex, false);
+    todos.methods.select(possibleSelectedTodoIndex);
   }
 };
 
@@ -195,7 +185,7 @@ const onTodoDelete = (index: number) => {
 
 const onTodoEdit = (index: number) => {
   console.log('IndexPage -> onTodoEditButtonClick:', index);
-  selectTodoByIndex(index, true);
+  todos.methods.select(index);
 };
 
 const onTodoComplete = (data: TodoItemCompleteEventData) => {
@@ -217,6 +207,12 @@ const onTodosListReload = () => {
 watch(route, (value: unknown) => {
   console.log('IndexPage -> watch route:', value);
 });
+
+watch(() => todos.selected.value, (value: TodoVO | undefined) => {
+  console.log('IndexPage -> watch selected:', value);
+  inputText.value = value?.text || '';
+  updateRouterQuery();
+}, { immediate: true });
 
 onBeforeRouteUpdate(({ query: toQuery }, { query: fromQuery }) => {
   const toQueryTodoID = toQuery[ROTUER_QUERY_PARAMS.TODO_ID]?.toString() || '';

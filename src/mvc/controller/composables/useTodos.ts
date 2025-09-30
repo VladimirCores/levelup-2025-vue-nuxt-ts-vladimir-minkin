@@ -6,9 +6,9 @@ import { useDataState } from './useDataState';
 
 const todos = ref<TodoVO[]>([]);
 const dataState = useDataState(todos);
+const selectedTodo = ref<TodoVO | undefined>();
 
 export const useTodos = () => {
-  const selectedTodo = ref<TodoVO | undefined>();
   const hasSelected = computed(() => selectedTodo.value !== undefined);
 
   const createTodo = (text: string) => {
