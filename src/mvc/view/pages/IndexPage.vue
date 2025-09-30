@@ -109,8 +109,9 @@ const processTodoSaveSuccess = (todoVO: TodoVO) => {
   clearInput();
 };
 
-const processTodoDeleteSuccess = (index: number) => {
+const processTodoDeleteSuccess = (todoVO: TodoVO) => {
   console.log('IndexPage -> processTodoDeleteSuccess -> SUCCESS');
+  const index = todos.methods.getTodoIndexById(todoVO.id);
   todos.methods.delete(index);
   todos.list.state.value = DataState.SUCCESS;
 };
@@ -118,10 +119,14 @@ const processTodoDeleteSuccess = (index: number) => {
 const deleteTodoByIndex = async(index: number) => {
   console.log('IndexPage -> deleteTodoByIndex', index);
   const todoVO = todos.methods.getTodo(index);
+  todoVO.isDeleting = true;
   todos.list.state.value = DataState.DELETING;
   todosServerService.deleteTodo(todoVO)
-    .then(() => processTodoDeleteSuccess(index))
-    .catch(processTodoListError);
+    .then(() => processTodoDeleteSuccess(todoVO))
+    .catch(processTodoListError)
+    .finally(() => {
+      todoVO.isDeleting = false;
+    });
 };
 
 const createAndSaveTodo = () => {

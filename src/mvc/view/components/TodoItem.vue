@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TodoVO } from '@/mvc/model';
+import { computed } from "vue";
 
 export interface TodoItemCompleteEventData {
   index: number,
@@ -19,6 +20,8 @@ const emit = defineEmits<{
   cancel: [],
   complete: [TodoItemCompleteEventData],
 }>();
+
+const isComponentDisabled = computed(() => props.item.isDeleting);
 
 const onDeleteButtonClick = () => {
   console.log('> TodoListItem -> onDeleteButtonClick');
@@ -50,21 +53,29 @@ const onCompleteChange = (event: Event) => {
 <template>
   <component :is="isReadOnly ? 'div' : 'li'" @click.stop @change.stop>
     <span v-if="isReadOnly">№{{ index + 1 }}:</span>
-    <input :disabled="isReadOnly" @change="onCompleteChange" type="checkbox" :checked="item.isCompleted">
+    <input
+      :disabled="isReadOnly || isComponentDisabled"
+      @change="onCompleteChange"
+      type="checkbox"
+      :checked="item.isCompleted"
+    />
     <span style="font-size: 16px;">
-      <span v-if="isReadOnly"> {{ item.text }} </span>
+      <span v-if="isReadOnly || isComponentDisabled">
+        {{ item.text }}
+      </span>
       <RouterLink v-else :to="`/${item.id}`">
         {{ item.text }}
       </RouterLink>
     </span>
     <span v-if="!isReadOnly">
       <button
-        :disabled="isEditing"
+        :disabled="isEditing || isComponentDisabled"
         @click="onDeleteButtonClick"
       >
         delete
       </button>
       <button
+        :disabled="isEditing || isComponentDisabled"
         v-if="!(item.isSelected && isEditing)"
         @click="onEditButtonClick"
       >
@@ -72,10 +83,14 @@ const onCompleteChange = (event: Event) => {
       </button>
       <button
         v-else
+        :disabled="isComponentDisabled"
         @click="onCancelButtonClick"
       >
         cancel
       </button>
+    </span>
+    <span v-if="item.isDeleting" style="font-size: 8px; color: red;">
+      deleting...
     </span>
   </component>
 </template>

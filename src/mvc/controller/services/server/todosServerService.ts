@@ -7,7 +7,7 @@ export default {
   setup(baseUrl: string) {
     _baseUrl = baseUrl;
   },
-  deleteTodo: (todoVO: TodoVO) => delay(3000).then(() =>
+  deleteTodo: (todoVO: TodoVO) => delay(10000).then(() =>
     fetch(`${_baseUrl}/todos/${todoVO.id}`, {
       method: 'DELETE',
     })
@@ -22,7 +22,11 @@ export default {
         throw error;
       }),
   ),
-  saveTodo: (todoVO: TodoVO) => delay(3000).then(() =>
+  saveTodo: ({
+   isSelected: _,
+   isDeleting: __,
+   ...todoVO
+  }: TodoVO) => delay(1000).then(() =>
     fetch(`${_baseUrl}/todos`, {
       method: 'POST',
       headers: {
