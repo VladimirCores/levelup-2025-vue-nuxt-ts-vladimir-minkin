@@ -3,6 +3,7 @@ export enum DataState {
   LOADING,
   SENDING,
   DELETING,
+  UPDATING,
   SUCCESS,
   ERROR
 }

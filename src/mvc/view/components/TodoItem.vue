@@ -21,7 +21,7 @@ const emit = defineEmits<{
   complete: [TodoItemCompleteEventData],
 }>();
 
-const isComponentDisabled = computed(() => props.item.isDeleting);
+const isComponentDisabled = computed(() => props.item.isDeleting || props.item.isUpdating);
 
 const onDeleteButtonClick = () => {
   console.log('> TodoListItem -> onDeleteButtonClick');
@@ -91,6 +91,9 @@ const onCompleteChange = (event: Event) => {
     </span>
     <span v-if="item.isDeleting" style="font-size: 8px; color: red;">
       deleting...
+    </span>
+    <span v-else-if="item.isUpdating" style="font-size: 8px; color: green;">
+      updating...
     </span>
   </component>
 </template>

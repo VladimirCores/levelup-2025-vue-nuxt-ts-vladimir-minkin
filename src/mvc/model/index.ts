@@ -1,6 +1,7 @@
 const cleanupTodoFromLocalState = ({
   isSelected: _,
   isDeleting: __,
+  isUpdating: ___,
   ...todoVO
 }: TodoVO) => todoVO;
 
@@ -21,6 +22,7 @@ class TodoVO {
 
   public isSelected: boolean;
   public isDeleting: boolean;
+  public isUpdating: boolean;
 
   constructor(
     public id: string,
@@ -34,6 +36,7 @@ class TodoVO {
     this.isCompleted = !!isCompleted;
     this.isSelected = false;
     this.isDeleting = false;
+    this.isUpdating = false;
     this.createdAt = Date.now();
     this.modifiedAt = Date.now();
   }

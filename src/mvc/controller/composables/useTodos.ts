@@ -66,7 +66,7 @@ export const useTodos = () => {
   };
 
   const resetSelectedTodo = () => {
-    console.log('useTodos -> resetSelectedTodo');
+    console.log('useTodos -> resetSelectedTodo:',  selectedTodo.value);
     if (selectedTodo.value) {
       selectedTodo.value.isSelected = false;
       selectedTodo.value = undefined;

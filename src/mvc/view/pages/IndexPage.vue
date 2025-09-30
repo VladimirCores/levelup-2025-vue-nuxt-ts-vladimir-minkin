@@ -31,6 +31,7 @@ const todoList = computed(() => todos.list.data.value);
 const todoListError = computed(() => todos.list.error.value);
 
 const isTodosListLoading = todos.list.isLoadingComputed();
+const isTodosListUpdating = todos.list.isUpdatingComputed();
 const isTodosListError = todos.list.isErrorComputed();
 const isTodosListSending = todos.list.isSendingComputed();
 const isTodosListSuccess = todos.list.isSuccessComputed();
@@ -154,9 +155,19 @@ const onTodoAdd = () => {
 const onTodoEditConfirm = () => {
   console.log('IndexPage -> onTodoEditButtonClick:', inputText.value, todos.hasSelected.value);
   if (!todos.hasSelected.value) return;
-  todos.methods.updateSelectedText(inputText.value);
-  todos.methods.resetSelected();
-  clearInput();
+  const todoVO = todos.selected.value as TodoVO;
+  const todoCopyForUpdate = new TodoVO(todoVO.id, inputText.value);
+  todoVO.isUpdating = true;
+  todos.list.state.value = DataState.UPDATING;
+  todosServerService.update(todoVO.id, TodoVO.withoutLocalState(todoCopyForUpdate))
+    .then(() => {
+      todos.list.state.value = DataState.SUCCESS;
+      todos.methods.updateSelectedText(inputText.value);
+    })
+    .catch(processTodoListError)
+    .finally(() => {
+      todoVO.isUpdating = false;
+    });
 };
 
 const onTodoEditCancel = () => {
@@ -240,7 +251,7 @@ onMounted(() => {
       :is-editing="isEditingMode"
       :is-disabled="isInputActionDisabled"
       :is-sending="isTodosListSending"
-      :disabled="isTodosListLoading"
+      :disabled="isTodosListLoading || isTodosListUpdating"
       @add="onTodoAdd"
       @confirm="onTodoEditConfirm"
       v-model="inputText"
