@@ -31,9 +31,9 @@ const todos = useTodos();
 const todoList = computed(() => todos.list.data.value);
 const todoListError = computed(() => todos.list.error.value);
 
-const isTodosListLoading = computed(() => todos.list.isLoading.value);
-const isTodosListError = computed(() => todos.list.isError.value);
-const isTodosListSending = computed(() => todos.list.isSending.value);
+const isTodosListLoading = todos.list.isLoadingComputed();
+const isTodosListError = todos.list.isErrorComputed();
+const isTodosListSending = todos.list.isSendingComputed();
 
 const inputText = ref('');
 
