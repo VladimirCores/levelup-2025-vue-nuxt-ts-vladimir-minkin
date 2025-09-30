@@ -2,6 +2,7 @@
 import { Icon } from '@iconify/vue';
 withDefaults(defineProps<{
   size?: number;
+  text?: string;
 }>(), {
   size: 8,
 });
@@ -11,4 +12,8 @@ withDefaults(defineProps<{
     icon="svg-spinners:180-ring-with-bg"
     :style="{'font-size': `${size}px`}"
   />
+  <span v-if="text" style="font-size: 8px;">
+    {{ text }}
+  </span>
+  <slot />
 </template>

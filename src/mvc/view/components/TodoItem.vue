@@ -49,6 +49,7 @@ const onCompleteChange = (event: Event) => {
 
 <template>
   <component :is="isReadOnly ? 'div' : 'li'" @click.stop @change.stop>
+    <span v-if="isReadOnly">№{{ index + 1 }}:</span>
     <input :disabled="isReadOnly" @change="onCompleteChange" type="checkbox" :checked="item.isCompleted">
     <span style="font-size: 16px;">
       <span v-if="isReadOnly"> {{ item.text }} </span>

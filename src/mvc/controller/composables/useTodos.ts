@@ -4,9 +4,10 @@ import { TodoVO } from '@/mvc/model';
 
 import { useDataState } from './useDataState';
 
-export const useTodos = () => {
-  const todos = ref<TodoVO[]>([]);
+const todos = ref<TodoVO[]>([]);
+const dataState = useDataState(todos);
 
+export const useTodos = () => {
   const selectedTodo = ref<TodoVO | undefined>();
   const hasSelected = computed(() => selectedTodo.value !== undefined);
 
@@ -73,7 +74,7 @@ export const useTodos = () => {
   };
 
   return {
-    list: useDataState(todos),
+    list: dataState,
     selected: selectedTodo,
     hasSelected,
     methods: {

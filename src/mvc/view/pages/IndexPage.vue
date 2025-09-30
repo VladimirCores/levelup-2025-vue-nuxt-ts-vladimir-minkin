@@ -16,6 +16,7 @@ import {
 import {
   useTodos,
 } from '@/mvc/controller/composables';
+import type { TodoVO } from '@/mvc/model';
 
 const ROTUER_QUERY_PARAMS = {
   TODO_ID: 'id',
@@ -23,8 +24,6 @@ const ROTUER_QUERY_PARAMS = {
 
 const router = useRouter();
 const route = useRoute();
-
-const isPageReady = ref(false);
 
 const todos = useTodos();
 
@@ -34,6 +33,9 @@ const todoListError = computed(() => todos.list.error.value);
 const isTodosListLoading = todos.list.isLoadingComputed();
 const isTodosListError = todos.list.isErrorComputed();
 const isTodosListSending = todos.list.isSendingComputed();
+const isTodosListSuccess = todos.list.isSuccessComputed();
+
+const isPageReady = ref(isTodosListSuccess.value);
 
 const inputText = ref('');
 
@@ -94,16 +96,31 @@ const processTodoListError = (error: Error) => {
   throw new Error();
 };
 
+const processTodoListSuccess = (data: TodoVO[]) => {
+  console.log('IndexPage -> processTodoListSuccess', data);
+  todos.methods.setup(data);
+  todos.list.state.value = DataState.SUCCESS;
+};
+
+const processTodoSaveSuccess = (todoVO: TodoVO) => {
+  console.log('IndexPage -> processTodoSaveSuccess -> SUCCESS');
+  todos.list.state.value = DataState.SUCCESS;
+  todos.methods.add(todoVO);
+  clearInput();
+};
+
+const processTodoDeleteSuccess = (index: number) => {
+  console.log('IndexPage -> processTodoDeleteSuccess -> SUCCESS');
+  todos.methods.delete(index);
+  todos.list.state.value = DataState.SUCCESS;
+};
+
 const deleteTodoByIndex = async(index: number) => {
   console.log('IndexPage -> deleteTodoByIndex', index);
   const todoVO = todos.methods.getTodo(index);
   todos.list.state.value = DataState.DELETING;
   todosServerService.deleteTodo(todoVO)
-    .then(() => {
-      console.log('IndexPage -> deleteTodoByIndex -> SUCCESS');
-      todos.methods.delete(index);
-      todos.list.state.value = DataState.SUCCESS;
-    })
+    .then(() => processTodoDeleteSuccess(index))
     .catch(processTodoListError);
 };
 
@@ -112,12 +129,7 @@ const createAndSaveTodo = () => {
   const todoVO = todos.methods.create(inputText.value);
   todos.list.state.value = DataState.SENDING;
   todosServerService.saveTodo(todoVO)
-    .then(() => {
-      console.log('IndexPage -> createAndSaveTodo -> SUCCESS');
-      todos.list.state.value = DataState.SUCCESS;
-      todos.methods.add(todoVO);
-      clearInput();
-    })
+    .then(() => processTodoSaveSuccess(todoVO))
     .catch(processTodoListError);
 };
 
@@ -125,10 +137,7 @@ const loadTodosList = async() => {
   console.log('IndexPage -> loadTodosList');
   todos.list.state.value = DataState.LOADING;
   return todosServerService.getTodos()
-    .then(data => {
-      todos.methods.setup(data);
-      todos.list.state.value = DataState.SUCCESS;
-    })
+    .then(processTodoListSuccess)
     .catch(processTodoListError);
 };
 
@@ -198,13 +207,15 @@ onBeforeRouteUpdate(({ query: toQuery }, { query: fromQuery }) => {
 
 onMounted(() => {
   console.log('IndexPage -> onMounted');
-  loadTodosList()
-    .then(() => {
-      const todoId = getSelectedTodoIdFromQuery();
-      if (todoId) selectTodoById(todoId);
-      updateRouterQuery();
-      isPageReady.value = true;
-    });
+  if (!isPageReady.value) {
+    loadTodosList()
+      .then(() => {
+        const todoId = getSelectedTodoIdFromQuery();
+        if (todoId) selectTodoById(todoId);
+        updateRouterQuery();
+        isPageReady.value = true;
+      });
+  }
 });
 
 </script>
