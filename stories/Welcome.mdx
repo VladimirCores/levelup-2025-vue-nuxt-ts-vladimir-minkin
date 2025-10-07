@@ -1,0 +1,101 @@
+import { Meta } from '@storybook/blocks'
+
+<Meta title="Introduction/Welcome" />
+
+# Welcome to the Vue 3 Storybook
+
+This Storybook contains a collection of UI components used in the LevelUp 2025 Vue project.
+
+## What is Storybook?
+
+Storybook is a frontend workshop for building UI components and pages in isolation. It helps you develop and share hard-to-reach states and edge cases without needing to run your whole app.
+
+## Getting Started
+
+### Browse Components
+
+Use the sidebar to navigate through the available components. Each component has:
+
+- **Canvas**: Interactive component preview where you can modify props using controls
+- **Docs**: Auto-generated documentation showing all available props, events, and usage examples
+- **Code**: View the source code behind each story
+
+### Interactive Controls
+
+Try modifying component props using the **Controls** panel at the bottom of the Canvas view. This lets you experiment with different configurations without writing code.
+
+### Available Components
+
+This Storybook includes:
+
+- **TodoItem**: A todo list item component with various states (completed, editing, deleting, updating)
+- **ButtonReload**: A reload button component with customizable text
+- And more to come...
+
+## Component Structure
+
+Components in this project follow the MVC pattern:
+
+```
+src/
+└── mvc/
+    └── view/
+        ├── components/
+        │   ├── TodoItem.vue
+        │   ├── TodoItem.stories.ts
+        │   └── buttons/
+        │       ├── ButtonReload.vue
+        │       └── ButtonReload.stories.ts
+        └── pages/
+
+stories/
+├── Welcome.mdx
+└── ComponentTemplate.stories.ts.example
+```
+
+## Writing Stories
+
+To create a new story for a component, create a `.stories.ts` file next to your component:
+
+```typescript
+import type { Meta, StoryObj } from '@storybook/vue3'
+import YourComponent from './YourComponent.vue'
+
+const meta: Meta<typeof YourComponent> = {
+  title: 'Components/YourComponent',
+  component: YourComponent,
+  tags: ['autodocs'],
+  argTypes: {
+    // Define controls for your props
+  },
+}
+
+export default meta
+type Story = StoryObj<typeof YourComponent>
+
+export const Default: Story = {
+  args: {
+    // Default prop values
+  },
+}
+```
+
+## Running Storybook
+
+```bash
+# Start Storybook in development mode
+bun run storybook
+
+# Build static Storybook for deployment
+bun run build-storybook
+```
+
+## Additional Resources
+
+- [Storybook Documentation](https://storybook.js.org/docs/vue/get-started/introduction)
+- [Vue 3 Documentation](https://vuejs.org/)
+- [Component Story Format (CSF)](https://storybook.js.org/docs/vue/api/csf)
+
+---
+
+Happy component building! 🎨

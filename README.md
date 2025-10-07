@@ -11,6 +11,7 @@ A modern Vue 3 project powered by **Bun** runtime for blazing fast development a
 - **Pinia** - Intuitive state management
 - **Vitest** - Fast unit testing framework
 - **Playwright** - End-to-end testing
+- **Storybook** - UI component development and documentation
 - **ESLint** - Code linting
 - **Prettier** - Code formatting
 - **Bun** - Ultra-fast JavaScript runtime and package manager
@@ -65,6 +66,38 @@ bun run build
 bun run preview
 ```
 
+## 📚 Storybook
+
+### Start Storybook
+
+```bash
+bun run storybook
+```
+
+Storybook will be available at `http://localhost:6006`
+
+### Build Storybook
+
+```bash
+bun run build-storybook
+```
+
+### What's in Storybook?
+
+Storybook contains interactive documentation for all UI components:
+
+- **TodoItem** - Todo list item with multiple states
+- **ButtonReload** - Reload button component
+- And more...
+
+Each component story includes:
+
+- Interactive controls to modify props
+- Auto-generated documentation
+- Usage examples and code snippets
+
+For more information, see [.storybook/README.md](.storybook/README.md)
+
 ## 🧪 Testing
 
 ### Run Unit Tests
@@ -114,31 +147,38 @@ bun run type-check
 
 ## 📝 Available Scripts
 
-| Script                  | Description                       |
-| ----------------------- | --------------------------------- |
-| `bun run dev`           | Start development server with HMR |
-| `bun run build`         | Build for production              |
-| `bun run preview`       | Preview production build          |
-| `bun run test:unit`     | Run unit tests                    |
-| `bun run test:e2e`      | Run end-to-end tests              |
-| `bun run type-check`    | Run TypeScript type checking      |
-| `bun run lint`          | Lint and fix code                 |
-| `bun run format`        | Format code with Prettier         |
-| `bun run check-runtime` | Verify Bun runtime version        |
+| Script                    | Description                       |
+| ------------------------- | --------------------------------- |
+| `bun run dev`             | Start development server with HMR |
+| `bun run build`           | Build for production              |
+| `bun run preview`         | Preview production build          |
+| `bun run test:unit`       | Run unit tests                    |
+| `bun run test:e2e`        | Run end-to-end tests              |
+| `bun run type-check`      | Run TypeScript type checking      |
+| `bun run lint`            | Lint and fix code                 |
+| `bun run format`          | Format code with Prettier         |
+| `bun run check-runtime`   | Verify Bun runtime version        |
+| `bun run storybook`       | Start Storybook dev server        |
+| `bun run build-storybook` | Build static Storybook            |
 
 ## 🏗 Project Structure
 
 ```
 src/
 ├── assets/          # Static assets
-├── components/      # Vue components
-│   ├── __tests__/   # Component tests
-│   └── icons/       # Icon components
-├── router/          # Vue Router configuration
-├── stores/          # Pinia stores
-├── views/           # Page components
+├── mvc/             # MVC architecture
+│   ├── model/       # Data models
+│   ├── view/        # Vue components and pages
+│   │   ├── components/  # Reusable components
+│   │   │   └── *.stories.ts  # Storybook stories
+│   │   └── pages/       # Page components
+│   └── controller/  # Business logic
 ├── App.vue          # Root component
 └── main.ts          # Application entry point
+
+stories/             # Storybook documentation pages
+├── Welcome.mdx
+└── ComponentTemplate.stories.ts.example
 ```
 
 ## 🔧 Configuration Files
@@ -173,6 +213,7 @@ src/
 - [Vue Router Documentation](https://router.vuejs.org/)
 - [Vitest Documentation](https://vitest.dev/)
 - [Playwright Documentation](https://playwright.dev/)
+- [Storybook Documentation](https://storybook.js.org/)
 
 ## 🤝 Contributing
 
