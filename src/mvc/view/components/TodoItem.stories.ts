@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import TodoItem from './TodoItem.vue';
+import TodoList from './TodoList.vue';
 import { TodoVO } from '@/mvc/model';
+import { ref } from 'vue';
 
 // Create mock TodoVO instances for stories
 const createMockTodo = (overrides?: Partial<TodoVO>): TodoVO => {
@@ -14,10 +16,42 @@ const createMockTodo = (overrides?: Partial<TodoVO>): TodoVO => {
   return Object.assign(defaultTodo, overrides);
 };
 
+
+const decorateWithTodoList = () => (
+  story: any, {
+    args,
+  }: { args: any }) => ({
+  components: {
+    story,
+    TodoItem,
+    TodoList,
+  },
+  setup() {
+    const isReadOnly = ref<boolean>(args.isReadOnly);
+    const onSwitchReadOnly = () => {
+      isReadOnly.value = !isReadOnly.value;
+    };
+    return {
+      args,
+      isReadOnly,
+      onSwitchReadOnly,
+    };
+  },
+  template: `
+    <div class="flex flex-col items-start w-full gap-4">
+      <button @click="onSwitchReadOnly" class="btn btn-xs">Switcher Read Only: {{ isReadOnly }}</button>
+      <TodoList>
+        <TodoItem v-bind="args" :is-read-only="isReadOnly" />
+      </TodoList>
+    </div>
+  `,
+});
+
 const meta: Meta<typeof TodoItem> = {
   title: 'Components/TodoItem',
   component: TodoItem,
   tags: ['autodocs'],
+  decorators: [decorateWithTodoList()],
   args: {
     item: createMockTodo({ text: 'Default' }),
     index: 0,

@@ -6,6 +6,7 @@ import InputWithEditing from '~components/InputWithEditing.vue';
 import DataStateError from '~components/DataStateError.vue';
 import DataStateProcessing from '~components/DataStateProcessing.vue';
 import ButtonReload from '~components/buttons/ButtonReload.vue';
+import TodoList from '~components/TodoList.vue';
 import TodoItem, { type TodoItemCompleteEventData } from '~components/TodoItem.vue';
 import { DataState } from '@/constants/enum';
 
@@ -135,7 +136,7 @@ const updateTodoById = async(todoDataForUpdate: TodoVO) => {
   originalTodoVO.isUpdating = true;
   return todosServerService.update(
     todoDataForUpdate.id,
-    TodoVO.withoutLocalState(todoDataForUpdate)
+    TodoVO.withoutLocalState(todoDataForUpdate),
   )
     .then(() => {
       todos.list.state.value = DataState.SUCCESS;
@@ -144,7 +145,7 @@ const updateTodoById = async(todoDataForUpdate: TodoVO) => {
     .finally(() => {
       originalTodoVO.isUpdating = false;
     });
-}
+};
 
 const loadTodosList = async() => {
   console.log('IndexPage -> loadTodosList');
@@ -163,7 +164,7 @@ const onTodoEditConfirm = () => {
   console.log('IndexPage -> onTodoEditButtonClick:', inputText.value, todos.hasSelected.value);
   if (!todos.hasSelected.value) return;
   const todoVO = todos.selected.value as TodoVO;
-  const todoCopyForUpdate = TodoVO.prepareTodoForUpdateText(todoVO, inputText.value)
+  const todoCopyForUpdate = TodoVO.prepareTodoForUpdateText(todoVO, inputText.value);
   updateTodoById(todoCopyForUpdate)
     .then(() => {
       todos.methods.updateSelectedText(todoCopyForUpdate.text);
@@ -257,17 +258,19 @@ onMounted(() => {
       <ButtonReload text="Todo List" @reload="onTodosListReload" />
     </div>
   </div>
-  <div v-else>
-    <InputWithEditing
-      ref="input-with-editing"
-      :is-editing="isEditingMode"
-      :is-disabled="isInputActionDisabled"
-      :is-sending="isTodosListSending"
-      :disabled="isTodosListLoading || isTodosListUpdating"
-      @add="onTodoAdd"
-      @confirm="onTodoEditConfirm"
-      v-model="inputText"
-    />
+  <div v-else class="flex flex-col gap-2 p-2">
+    <div class="w-full">
+      <InputWithEditing
+        ref="input-with-editing"
+        :is-editing="isEditingMode"
+        :is-disabled="isInputActionDisabled"
+        :is-sending="isTodosListSending"
+        :disabled="isTodosListLoading || isTodosListUpdating"
+        @add="onTodoAdd"
+        @confirm="onTodoEditConfirm"
+        v-model="inputText"
+      />
+    </div>
     <DataStateError v-if="isTodosListError" :error-text="todoListError" />
     <ButtonReload
       text="Todo List"
@@ -278,7 +281,7 @@ onMounted(() => {
       v-if="isTodosListLoading"
       :size="16"
     />
-    <ol v-else>
+    <TodoList v-else>
       <TodoItem
         v-for="(item, index) in todoList"
         :item="item"
@@ -290,6 +293,6 @@ onMounted(() => {
         @cancel="onTodoEditCancel"
         @complete="onTodoComplete"
       />
-    </ol>
+    </TodoList>
   </div>
 </template>

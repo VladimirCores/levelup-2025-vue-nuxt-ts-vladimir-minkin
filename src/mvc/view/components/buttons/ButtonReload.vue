@@ -12,9 +12,11 @@ const onButtonClick = () => {
 };
 </script>
 <template>
-  <div style="margin: 1rem 0;">
-    <button @click="onButtonClick" :disabled="disabled">
+    <button
+      @click="onButtonClick"
+      :disabled="disabled"
+      class="btn btn-sm btn-soft btn-primary"
+    >
       Reload {{ text }}
     </button>
-  </div>
 </template>

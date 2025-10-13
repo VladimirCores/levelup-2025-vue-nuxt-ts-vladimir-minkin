@@ -7,8 +7,8 @@ const route = useRoute();
 console.log('App -> setup');
 </script>
 <template>
-  <header style="padding: 0.5rem;">
-    <h4 style="margin: 0;">
+  <header class="p-1">
+    <h4>
       {{ route.meta.title }}
     </h4>
   </header>

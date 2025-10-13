@@ -34,21 +34,23 @@ const onButtonClick = () => {
 };
 </script>
 <template>
-  <div>
+  <div class="flex flex-row gap-2 items-center w-full">
     <input
       ref='input-text'
       :disabled="disabled || isSending"
       @keyup.enter.stop="onTextInputEnter"
       type="text"
+      class="input"
       v-model="model"
       placeholder="Enter todo"
     />
     <button
       :disabled="disabled || isDisabled || isSending"
       @click.stop="onButtonClick"
+      class="btn"
     >
       {{ isEditing ? 'Confirm' : 'Add' }}
     </button>
-    <DataStateProcessing v-if="isSending"/>
+    <DataStateProcessing v-if="isSending" :size="18"/>
   </div>
 </template>

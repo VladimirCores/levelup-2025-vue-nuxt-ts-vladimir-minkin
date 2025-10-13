@@ -19,6 +19,7 @@
 .Trashes
 ehthumbs.db
 Thumbs.db
+hardlink
 
 # Node.js and Bun dependencies
 node_modules/

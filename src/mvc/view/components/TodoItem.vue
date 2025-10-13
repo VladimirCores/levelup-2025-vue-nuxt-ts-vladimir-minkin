@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TodoVO } from '@/mvc/model';
+import TodoStatus from './TodoStatus.vue';
 import { computed } from 'vue';
 
 export interface TodoItemCompleteEventData {
@@ -22,6 +23,7 @@ const emit = defineEmits<{
 }>();
 
 const isComponentDisabled = computed(() => props.item.isDeleting || props.item.isUpdating);
+const isEditingVisible = computed(() => !(props.item.isSelected && props.isEditing));
 
 const onDeleteButtonClick = () => {
   console.log('> TodoListItem -> onDeleteButtonClick');
@@ -47,53 +49,80 @@ const onCompleteChange = (event: Event) => {
   };
   emit('complete', eventData);
 };
-
 </script>
 
 <template>
-  <component :is="isReadOnly ? 'div' : 'li'" @click.stop @change.stop>
+  <component
+    :is="isReadOnly ? 'div' : 'li'"
+    @click.stop
+    @change.stop
+    class="
+      flex flex-row
+      items-center
+      justify-between
+    "
+    :class="isReadOnly ? '' : 'list-row'"
+  >
     <span v-if="isReadOnly">№{{ index + 1 }}:</span>
-    <input
-      :disabled="isReadOnly || isComponentDisabled"
-      @change="onCompleteChange"
-      type="checkbox"
-      :checked="item.isCompleted"
-    />
-    <span style="font-size: 16px;">
+    <div class="flex flex-row items-center gap-2">
+      <input
+        :disabled="isReadOnly || isComponentDisabled"
+        @change="onCompleteChange"
+        type="checkbox"
+        class="checkbox"
+        :checked="item.isCompleted"
+      />
+      <TodoStatus v-if="item.isDeleting" text="deleting" class="badge-error"/>
+      <TodoStatus v-else-if="item.isUpdating" text="updating" class="badge-info"/>
+    </div>
+    <div class="text-xl flex-1 text-left">
       <span v-if="isReadOnly || isComponentDisabled">
         {{ item.text }}
       </span>
       <RouterLink v-else :to="`/${item.id}`">
         {{ item.text }}
       </RouterLink>
-    </span>
-    <span v-if="!isReadOnly">
-      <button
-        :disabled="isEditing || isComponentDisabled"
-        @click="onDeleteButtonClick"
+    </div>
+    <div
+      v-if="!isReadOnly"
+      class="flex flex-row items-center justify-end gap-2"
+    >
+      <template
+        v-for="btn in [
+          {
+            visible: true,
+            handler: onDeleteButtonClick,
+            color: 'btn-error',
+            label: 'delete',
+            disabled: isEditing || isComponentDisabled
+          },
+          {
+            visible: isEditingVisible,
+            handler: onEditButtonClick,
+            color: 'btn-info',
+            label: 'edit',
+            disabled: isEditing || isComponentDisabled
+          },
+          {
+            visible: !isEditingVisible,
+            handler: onCancelButtonClick,
+            color: 'btn-warning',
+            label: 'cancel',
+            disabled: isComponentDisabled
+          },
+        ]"
+        :key="btn.label"
       >
-        delete
-      </button>
-      <button
-        :disabled="isEditing || isComponentDisabled"
-        v-if="!(item.isSelected && isEditing)"
-        @click="onEditButtonClick"
-      >
-        edit
-      </button>
-      <button
-        v-else
-        :disabled="isComponentDisabled"
-        @click="onCancelButtonClick"
-      >
-        cancel
-      </button>
-    </span>
-    <span v-if="item.isDeleting" style="font-size: 8px; color: red;">
-      deleting...
-    </span>
-    <span v-else-if="item.isUpdating" style="font-size: 8px; color: green;">
-      updating...
-    </span>
+        <button
+          v-if="btn.visible"
+          :disabled="btn.disabled"
+          @click="btn.handler"
+          class="btn btn-xs"
+          :class="btn.color"
+        >
+          {{ btn.label }}
+        </button>
+      </template>
+    </div>
   </component>
 </template>

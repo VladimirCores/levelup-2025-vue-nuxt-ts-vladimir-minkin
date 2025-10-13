@@ -1,6 +1,8 @@
 import type { Preview } from '@storybook/vue3';
 import { setup } from '@storybook/vue3';
 import '../src/assets/main.css';
+import '@unocss/reset/tailwind.css';
+import 'uno.css';
 
 // Mock Vue Router for components that use RouterLink
 setup((app) => {
