@@ -37,6 +37,9 @@ export default defineConfig({
     // Generate source maps for debugging
     sourcemap: true,
   },
+  define: {
+    'import.meta.vitest': 'undefined',
+  },
   esbuild: {
     // Use Bun's preferred settings
     target: 'esnext',
