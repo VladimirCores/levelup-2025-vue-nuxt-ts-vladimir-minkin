@@ -11,6 +11,7 @@ withDefaults(defineProps<{
   <Icon
     icon="svg-spinners:180-ring-with-bg"
     :style="{'font-size': `${size}px`}"
+    data-testid="data-state-processing-icon"
   />
   <span v-if="text" style="font-size: 8px;">
     {{ text }}

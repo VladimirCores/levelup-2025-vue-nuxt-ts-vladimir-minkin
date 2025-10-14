@@ -8,7 +8,7 @@ console.log('App -> setup');
 </script>
 <template>
   <header class="p-1">
-    <h4>
+    <h4 data-testid="header-title">
       {{ route.meta.title }}
     </h4>
   </header>

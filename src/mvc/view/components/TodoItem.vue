@@ -75,7 +75,7 @@ const onCompleteChange = (event: Event) => {
       <TodoStatus v-if="item.isDeleting" text="deleting" class="badge-error"/>
       <TodoStatus v-else-if="item.isUpdating" text="updating" class="badge-info"/>
     </div>
-    <div class="text-xl flex-1 text-left">
+    <div class="text-xl flex-1 text-left" data-testid="todo-item-text">
       <span v-if="isReadOnly || isComponentDisabled">
         {{ item.text }}
       </span>

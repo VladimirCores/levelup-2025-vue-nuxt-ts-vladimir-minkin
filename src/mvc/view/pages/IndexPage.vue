@@ -250,7 +250,7 @@ onMounted(() => {
 </script>
 <template>
   <div v-if="!isPageReady">
-    <div v-if="isTodosListLoading">
+    <div v-if="isTodosListLoading" data-testid="loading-indicator">
       <p>Loading...</p>
     </div>
     <div v-else-if="isTodosListError">

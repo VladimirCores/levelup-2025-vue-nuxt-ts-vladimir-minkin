@@ -43,6 +43,7 @@ const onButtonClick = () => {
       class="input"
       v-model="model"
       placeholder="Enter todo"
+      data-testid="todo-input"
     />
     <button
       :disabled="disabled || isDisabled || isSending"
